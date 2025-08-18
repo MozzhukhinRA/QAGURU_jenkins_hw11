@@ -8,8 +8,8 @@ import attach_utils
 
 
 @pytest.fixture(scope='function')
-def setup_browser(request):
-    # Отключаем автоматическое создание драйвера в Selene
+def setup_browser(request, browser_version):  # <-- добавляем browser_version
+    # Отключаем автосоздание драйвера в Selene
     config._reset_driver = False
 
     # Настройки Chrome
@@ -21,7 +21,7 @@ def setup_browser(request):
     # Капабилити для Selenoid
     capabilities = {
         "browserName": "chrome",
-        "browserVersion": "100.0",
+        "browserVersion": browser_version,   # <-- берем из параметра
         "selenoid:options": {
             "enableVNC": True,
             "enableVideo": True,
@@ -30,25 +30,23 @@ def setup_browser(request):
     }
     options.capabilities.update(capabilities)
 
-    # Создаём и настраиваем драйвер явно
     driver = webdriver.Remote(
         command_executor=f"https://{os.getenv('LOGIN')}:{os.getenv('PASSWORD')}@selenoid.autotests.cloud/wd/hub",
         options=options
     )
 
-    # Принудительно устанавливаем драйвер в Selene
+    # Привязываем драйвер к Selene
     config.driver = driver
     config.base_url = "https://demoqa.com"
     config.timeout = 10
-    config._driver = driver  # Критически важная строка
+    config._driver = driver
 
     yield browser
 
-    # Прикрепление артефактов
+    # Артефакты
     attach_utils.add_screenshot(browser)
     attach_utils.add_logs(browser)
     attach_utils.add_html(browser)
     attach_utils.add_video(browser)
 
-    # Закрытие браузера
     browser.quit()
