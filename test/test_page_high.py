@@ -6,7 +6,7 @@ from for_high_level.user import UserPage
 
 
 @allure.feature('Taste Case : Заполнение формы регистрации')
-def test_requirement_form(setup_browser):
+def test_requirement_form():
 
     open = FormPage()
     photo_for_import = PhotoPage()
