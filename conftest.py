@@ -6,36 +6,30 @@ from selene import browser
 from selene.support.shared import config
 import attach_utils
 
-
-@pytest.fixture(scope='function')
-def setup_browser(request, browser_version):  # <-- добавляем browser_version
-    # Отключаем автосоздание драйвера в Selene
+@pytest.fixture(scope="function")
+def setup_browser(request):
     config._reset_driver = False
 
-    # Настройки Chrome
+    browser_version = request.config.getoption("--browser_version")
+    browser_name = request.config.getoption("--browser")
+
     options = Options()
-    options.page_load_strategy = 'eager'
+    options.page_load_strategy = "eager"
     options.add_argument("--window-size=1920,1080")
     options.add_argument("--disable-notifications")
 
-    # Капабилити для Selenoid
     capabilities = {
-        "browserName": "chrome",
-        "browserVersion": browser_version,   # <-- берем из параметра
-        "selenoid:options": {
-            "enableVNC": True,
-            "enableVideo": True,
-            "enableLog": True
-        }
+        "browserName": browser_name,
+        "browserVersion": browser_version,
+        "selenoid:options": {"enableVNC": True, "enableVideo": True, "enableLog": True},
     }
     options.capabilities.update(capabilities)
 
     driver = webdriver.Remote(
         command_executor=f"https://{os.getenv('LOGIN')}:{os.getenv('PASSWORD')}@selenoid.autotests.cloud/wd/hub",
-        options=options
+        options=options,
     )
 
-    # Привязываем драйвер к Selene
     config.driver = driver
     config.base_url = "https://demoqa.com"
     config.timeout = 10
@@ -43,10 +37,8 @@ def setup_browser(request, browser_version):  # <-- добавляем browser_v
 
     yield browser
 
-    # Артефакты
     attach_utils.add_screenshot(browser)
     attach_utils.add_logs(browser)
     attach_utils.add_html(browser)
     attach_utils.add_video(browser)
-
     browser.quit()
