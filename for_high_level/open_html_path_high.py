@@ -4,7 +4,7 @@ from selene import be, browser, have
 
 class FormPage:
     def open(self):
-        browser.open('https://demoqa.com/automation-practice-form')
+        browser.open("/automation-practice-form")
         return self
 
 class PhotoPage:
