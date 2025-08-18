@@ -6,7 +6,7 @@ from selenium.webdriver.chrome.options import Options
 import attach_utils
 
 
-@pytest.fixture(scope="function")
+@pytest.fixture(scope="function", autouse=True)
 def browser_options():
     options = Options()
     selenoid_capabilities = {
@@ -14,7 +14,9 @@ def browser_options():
         "browserVersion": "127.0",
         "selenoid:options": {
             "enableVNC": True,
-            "enableVideo": True
+            "enableVideo": True,
+            "enableLog": True,
+            "logName": "browser.log"
         }
     }
 
@@ -36,4 +38,3 @@ def browser_options():
     attach_utils.add_video(browser)
 
     browser.quit()
-

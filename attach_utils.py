@@ -8,8 +8,26 @@ def add_screenshot(browser):
 
 
 def add_logs(browser):
-    log = "".join(f'{text}\n' for text in browser.driver.get_log(log_type='browser'))
-    allure.attach(log, 'browser_logs', AttachmentType.TEXT, '.log')
+    try:
+        logs = getattr(browser.driver, 'get_log', lambda _: [])(log_type='browser')
+        if logs:
+            allure.attach(
+                '\n'.join(log['message'] for log in logs),
+                name='browser_logs',
+                attachment_type=allure.attachment_type.TEXT
+            )
+        else:
+            allure.attach(
+                str(browser.driver.capabilities),
+                name='browser_capabilities',
+                attachment_type=allure.attachment_type.JSON
+            )
+    except Exception as e:
+        allure.attach(
+            f'Error getting logs: {str(e)}',
+            name='log_error',
+            attachment_type=allure.attachment_type.TEXT
+        )
 
 
 def add_html(browser):
